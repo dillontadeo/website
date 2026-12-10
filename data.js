@@ -1,4 +1,7 @@
 window.SITE_DATA = {
+  // Visit counter endpoint. Counts only on the live site.
+  visitCounter: "https://dillontadeo.goatcounter.com/count",
+
   bridges: {
     ebitda: {
       title: "Reported to adjusted EBITDA",

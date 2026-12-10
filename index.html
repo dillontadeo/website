@@ -6,16 +6,22 @@
   <title>Dillon Tadeo — FP&amp;A and Data Analyst</title>
   <meta name="description" content="FP&amp;A analyst at Tee Up Advisors. Forecasts, scenario models, EBITDA and ARR reporting for SaaS, healthcare, nonprofit, and car wash / fuel clients. USC Economics and Mathematics.">
   <meta name="author" content="Dillon Tadeo">
-  <link rel="canonical" href="https://dillontadeo.github.io/">
+  <link rel="canonical" href="https://dillontadeo.github.io/website/">
   <meta property="og:title" content="Dillon Tadeo — FP&amp;A and Data Analyst">
-  <meta property="og:description" content="FP&amp;A analyst at Tee Up Advisors. USC Economics and Mathematics.">
+  <meta property="og:description" content="FP&amp;A analyst at Tee Up Advisors. Forecasts, scenario models, EBITDA and ARR reporting. USC Economics and Mathematics.">
   <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:url" content="https://dillontadeo.github.io/website/">
+  <meta property="og:image" content="https://dillontadeo.github.io/website/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Dillon Tadeo, FP&amp;A and Data Analyst">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://dillontadeo.github.io/website/og-image.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -56,9 +62,9 @@
           <h1>Dillon<br>Tadeo</h1>
           <p class="hero-lede">I keep forecasts current, model what happens if things change, and report on cash, EBITDA, and ARR for companies in SaaS, healthcare, nonprofit, and car wash / fuel.</p>
           <div class="hero-actions">
-            <a class="btn btn-lime" href="mailto:dmt0105@gmail.com">Email me</a>
-            <a class="btn btn-line" href="Dillon_Tadeo_Resume.pdf" download>Résumé (PDF)</a>
-            <a class="btn btn-line" href="https://www.linkedin.com/in/dillontadeo" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn btn-lime" href="mailto:dmt0105@gmail.com" data-track="email">Email me</a>
+            <a class="btn btn-line" href="Dillon_Tadeo_Resume.pdf" download data-track="resume">Résumé (PDF)</a>
+            <a class="btn btn-line" href="https://www.linkedin.com/in/dillontadeo" target="_blank" rel="noopener" data-track="linkedin">LinkedIn</a>
           </div>
         </div>
 
@@ -170,6 +176,40 @@
           </div>
         </div>
 
+        <div class="close" id="close">
+          <div class="close-head">
+            <h3>How a month runs</h3>
+            <p>The close-to-forecast cycle I run for each client, from the closed books to the board book.</p>
+          </div>
+          <ol class="close-steps">
+            <li style="--i: 0">
+              <span class="day">Days 1–3</span>
+              <h4>Pull actuals</h4>
+              <p>Load the closed month from QuickBooks, ARR from Maxio, and pipeline from Salesforce or HubSpot.</p>
+            </li>
+            <li style="--i: 1">
+              <span class="day">Days 3–5</span>
+              <h4>Check the books</h4>
+              <p>Tie out to the prior period, flag changes and misclassified entries, and fix them with the client’s accountant.</p>
+            </li>
+            <li style="--i: 2">
+              <span class="day">Days 5–7</span>
+              <h4>Variance and reforecast</h4>
+              <p>Budget vs actual, what drove the gaps, and an updated rolling forecast for revenue, headcount, and cash.</p>
+            </li>
+            <li style="--i: 3">
+              <span class="day">Days 7–9</span>
+              <h4>Build the package</h4>
+              <p>P&amp;L, balance sheet, KPIs, and EBITDA and ARR bridges for the board book or finance committee.</p>
+            </li>
+            <li style="--i: 4">
+              <span class="day">Day 10</span>
+              <h4>Review and hand off</h4>
+              <p>Walk leadership through the numbers, then turn requested model changes into specs for the modeling team.</p>
+            </li>
+          </ol>
+        </div>
+
         <div class="bridge">
           <div class="bridge-top">
             <div>
@@ -267,6 +307,55 @@
               <table class="heat" id="heatmap"></table>
             </div>
           </div>
+        </div>
+
+        <div class="panel model" id="try-model">
+          <div class="panel-head">
+            <h3>Try the model</h3>
+            <p>A simplified version of the Jamiez market model. Move the inputs and watch Year 5 EBITDA, indexed so the recommended base case is 100.</p>
+          </div>
+          <div class="model-body">
+            <div class="model-inputs">
+              <label class="slider">
+                <span class="slider-top"><span>Membership price</span><output for="in-price" id="out-price">Base</output></span>
+                <input type="range" id="in-price" aria-label="Membership price" min="85" max="115" step="1" value="100">
+              </label>
+              <label class="slider">
+                <span class="slider-top"><span>Market penetration</span><output for="in-pen" id="out-pen">Base</output></span>
+                <input type="range" id="in-pen" aria-label="Market penetration" min="60" max="140" step="1" value="100">
+              </label>
+              <label class="slider">
+                <span class="slider-top"><span>Crew utilization</span><output for="in-util" id="out-util">Base</output></span>
+                <input type="range" id="in-util" aria-label="Crew utilization" min="85" max="115" step="1" value="100">
+              </label>
+              <label class="slider">
+                <span class="slider-top"><span>Hourly wage</span><output for="in-wage" id="out-wage">Base</output></span>
+                <input type="range" id="in-wage" aria-label="Hourly wage" min="85" max="115" step="1" value="100">
+              </label>
+              <div class="model-toggle" role="group" aria-label="Staffing method">
+                <span>Staffing</span>
+                <button type="button" data-staff="hours" aria-pressed="true">Hours-based</button>
+                <button type="button" data-staff="rule" aria-pressed="false">Founder rule</button>
+              </div>
+              <button type="button" class="model-reset" id="model-reset">Reset to base case</button>
+            </div>
+            <div class="model-output" aria-live="polite">
+              <span class="model-label">Year 5 EBITDA index</span>
+              <strong class="model-index" id="model-index">100</strong>
+              <div class="model-meter" aria-hidden="true">
+                <span class="meter-bar" id="model-bar"></span>
+                <span class="meter-zero"></span>
+                <span class="meter-base"></span>
+              </div>
+              <div class="meter-labels" aria-hidden="true"><span>Loss</span><span id="label-zero">0</span><span id="label-base">Base</span><span>Upside</span></div>
+              <dl class="model-stats">
+                <div><dt>EBITDA margin</dt><dd id="model-margin">16%</dd></div>
+                <div><dt>Revenue vs base</dt><dd id="model-rev">100</dd></div>
+              </dl>
+              <p class="model-verdict" id="model-verdict"></p>
+            </div>
+          </div>
+          <p class="caption">Simplified and indexed for public use. The real model ran by county, membership tier, and year.</p>
         </div>
 
         <div class="panel">
@@ -440,21 +529,32 @@
           <p>Based in San Jose. Open to FP&amp;A, financial analyst, data analyst, and business analyst roles. Happy to walk through a model or an Excel case on a call.</p>
         </div>
         <ul class="contact-list">
-          <li><a href="mailto:dmt0105@gmail.com">dmt0105@gmail.com <span>Email</span></a></li>
-          <li><a href="tel:+14089603850">(408) 960-3850 <span>Phone</span></a></li>
-          <li><a href="https://www.linkedin.com/in/dillontadeo" target="_blank" rel="noopener">linkedin.com/in/dillontadeo <span>LinkedIn</span></a></li>
-          <li><a href="Dillon_Tadeo_Resume.pdf" download>Résumé <span>PDF</span></a></li>
-          <li><a href="Simon_Seidler_Recommendation.pdf">Recommendation letter <span>PDF</span></a></li>
+          <li><a href="mailto:dmt0105@gmail.com" data-track="email">dmt0105@gmail.com <span>Email</span></a></li>
+          <li><a href="tel:+14089603850" data-track="phone">(408) 960-3850 <span>Phone</span></a></li>
+          <li><a href="https://www.linkedin.com/in/dillontadeo" target="_blank" rel="noopener" data-track="linkedin">linkedin.com/in/dillontadeo <span>LinkedIn</span></a></li>
+          <li><a href="Dillon_Tadeo_Resume.pdf" download data-track="resume">Résumé <span>PDF</span></a></li>
+          <li><a href="Simon_Seidler_Recommendation.pdf" data-track="recommendation">Recommendation letter <span>PDF</span></a></li>
         </ul>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="wrap">© 2026 Dillon Tadeo</div>
+    <div class="wrap footer-row">
+      <span>© 2026 Dillon Tadeo</span>
+      <button type="button" class="sheet-hint" id="sheet-toggle" aria-pressed="false">Type <kbd>=SUM</kbd> anywhere</button>
+    </div>
   </footer>
 
-  <script src="data.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <div class="sheet" id="sheet" aria-hidden="true">
+    <div class="sheet-formula"><span class="sheet-name" id="sheet-name">A1</span><span class="sheet-fx">fx</span><span class="sheet-expr" id="sheet-expr">=SUM(forecasts, models, reporting)</span><button type="button" class="sheet-exit" id="sheet-exit">Exit <kbd>Esc</kbd></button></div>
+    <div class="sheet-cols" id="sheet-cols"></div>
+    <div class="sheet-rows" id="sheet-rows"></div>
+    <div class="sheet-grid"></div>
+    <div class="sheet-cell" id="sheet-cell"></div>
+  </div>
+
+  <script src="data.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
