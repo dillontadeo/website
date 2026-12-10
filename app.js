@@ -167,4 +167,182 @@
     });
     heat.innerHTML = html + "</tbody>";
   }
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Live SQL in the hero
+  const QUERIES = [
+    {
+      file: "arr_rollforward.sql",
+      sql: "-- net new ARR by month\nSELECT month,\n  SUM(new + expansion - churn) AS net_new\nFROM arr_movements\nGROUP BY month\nORDER BY month;",
+      out: "12 rows · net new ARR <b>+$800K</b>"
+    },
+    {
+      file: "ar_aging.sql",
+      sql: "-- who to call this week\nSELECT customer, SUM(balance) AS past_due\nFROM ar_open\nWHERE days_out > 60\nGROUP BY customer\nORDER BY past_due DESC LIMIT 5;",
+      out: "5 rows · collections list <b>ready</b>"
+    },
+    {
+      file: "adj_ebitda.sql",
+      sql: "-- reported to adjusted EBITDA\nSELECT ebitda\n  + owner_comp_addback\n  + one_time_costs AS adj_ebitda\nFROM monthly_pnl\nWHERE month = '2026-11';",
+      out: "1 row · adj. EBITDA <b>$1,495K</b>"
+    },
+    {
+      file: "county_shortlist.sql",
+      sql: "-- Jamiez expansion shortlist\nSELECT county, score\nFROM county_viability\nWHERE score >= 55\nORDER BY score DESC;",
+      out: "4 rows · <b>Alameda</b> leads at 77"
+    }
+  ];
+
+  const KEYWORDS = new Set(["SELECT", "FROM", "WHERE", "GROUP", "BY", "ORDER", "DESC", "LIMIT", "AS", "AND"]);
+  const FUNCS = new Set(["SUM", "COUNT", "AVG"]);
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function tokenize(sql) {
+    const re = /(--[^\n]*)|('[^']*')|(\b\d+\b)|([A-Za-z_]+)|(\s+|.)/g;
+    const tokens = [];
+    let m;
+    while ((m = re.exec(sql))) {
+      let cls = "";
+      if (m[1]) cls = "cm";
+      else if (m[2]) cls = "str";
+      else if (m[3]) cls = "num";
+      else if (m[4] && KEYWORDS.has(m[4])) cls = "kw";
+      else if (m[4] && FUNCS.has(m[4])) cls = "fn";
+      tokens.push({ text: m[0], cls });
+    }
+    return tokens;
+  }
+
+  function highlight(tokens, n) {
+    let html = "";
+    for (const t of tokens) {
+      if (n <= 0) break;
+      const part = esc(t.text.slice(0, n));
+      n -= t.text.length;
+      html += t.cls ? `<span class="${t.cls}">${part}</span>` : part;
+    }
+    return html;
+  }
+
+  const term = document.querySelector(".terminal");
+  const codeEl = document.getElementById("sql-code");
+  const outEl = document.getElementById("sql-out");
+  const fileEl = document.getElementById("sql-file");
+
+  if (term && codeEl) {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let onScreen = true;
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        onScreen = entries[0].isIntersecting;
+      }).observe(term);
+    }
+
+    const ready = async () => {
+      while (!onScreen || document.hidden) await wait(300);
+    };
+
+    const show = (q, n, tokens) => {
+      fileEl.textContent = q.file;
+      codeEl.innerHTML = highlight(tokens, n);
+    };
+
+    if (reduceMotion) {
+      const q = QUERIES[0];
+      show(q, q.sql.length, tokenize(q.sql));
+      outEl.innerHTML = q.out;
+      outEl.classList.add("show");
+    } else {
+      (async function loop() {
+        let i = 0;
+        for (;;) {
+          const q = QUERIES[i % QUERIES.length];
+          const tokens = tokenize(q.sql);
+          term.classList.add("typing");
+          for (let n = 1; n <= q.sql.length; n++) {
+            await ready();
+            show(q, n, tokens);
+            const ch = q.sql[n - 1];
+            await wait(ch === "\n" ? 160 : 24 + Math.random() * 42);
+          }
+          term.classList.remove("typing");
+          await wait(450);
+          outEl.innerHTML = q.out;
+          outEl.classList.add("show");
+          await wait(3200);
+          outEl.classList.remove("show");
+          term.classList.add("typing");
+          for (let n = q.sql.length; n >= 0; n -= 3) {
+            await ready();
+            show(q, n, tokens);
+            await wait(10);
+          }
+          codeEl.innerHTML = "";
+          term.classList.remove("typing");
+          await wait(500);
+          i++;
+        }
+      })();
+    }
+  }
+
+  // Pointer follower (mouse) and tap ripple (touch)
+  const DARK = ".topbar, .hero, .recommend, .contact, footer";
+  const INTERACTIVE = "a, button, [role='tab']";
+
+  if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const dot = document.createElement("div");
+    dot.className = "cursor-dot";
+    dot.setAttribute("aria-hidden", "true");
+    dot.appendChild(document.createElement("span"));
+    document.body.appendChild(dot);
+
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    let started = false;
+
+    const tick = () => {
+      x += (tx - x) * 0.16;
+      y += (ty - y) * 0.16;
+      dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      requestAnimationFrame(tick);
+    };
+
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!started) {
+        x = tx;
+        y = ty;
+        started = true;
+        requestAnimationFrame(tick);
+      }
+      dot.classList.add("visible");
+      const t = e.target instanceof Element ? e.target : null;
+      dot.classList.toggle("dark", !!(t && t.closest(DARK)));
+      dot.classList.toggle("grow", !!(t && t.closest(INTERACTIVE)));
+    });
+
+    document.addEventListener("pointerdown", () => dot.classList.add("press"));
+    document.addEventListener("pointerup", () => dot.classList.remove("press"));
+    document.documentElement.addEventListener("mouseleave", () => dot.classList.remove("visible"));
+  }
+
+  if (!reduceMotion) {
+    document.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse") return;
+      const r = document.createElement("span");
+      r.className = "tap-ripple";
+      if (e.target instanceof Element && e.target.closest(DARK)) r.classList.add("dark");
+      r.style.left = e.clientX + "px";
+      r.style.top = e.clientY + "px";
+      r.addEventListener("animationend", () => r.remove());
+      document.body.appendChild(r);
+    }, { passive: true });
+  }
 })();
