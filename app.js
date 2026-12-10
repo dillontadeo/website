@@ -10,6 +10,51 @@
     return node;
   }
 
+  function wrapWords(text, maxChars) {
+    const lines = [];
+    text.split(" ").forEach((w) => {
+      const last = lines[lines.length - 1];
+      if (last && (last + " " + w).length <= maxChars) lines[lines.length - 1] = last + " " + w;
+      else lines.push(w);
+    });
+    return lines;
+  }
+
+  function bridgeRows(bars, W, max) {
+    const labelW = 112;
+    const valueW = 46;
+    const rowH = 40;
+    const H = bars.length * rowH;
+    const x = (v) => labelW + (W - labelW - valueW) * (v / max);
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+
+    bars.forEach((b, i) => {
+      const top = i * rowH;
+      const mid = top + rowH / 2;
+      const left = x(Math.min(b.from, b.to));
+      const right = x(Math.max(b.from, b.to));
+      const fill = b.total ? "#0c3a2c" : b.value >= 0 ? "#1f7a52" : "#c0432f";
+
+      const lines = wrapWords(b.label, 17).slice(0, 2);
+      lines.forEach((line, li) => {
+        const ly = mid + 4 + (li - (lines.length - 1) / 2) * 14;
+        svg.appendChild(el("text", { x: 0, y: ly, "font-size": 12, "font-weight": b.total ? 700 : 400, fill: "#3b4842" }, line));
+      });
+
+      svg.appendChild(el("rect", { x: left, y: top + 10, width: Math.max(2, right - left), height: rowH - 20, rx: 3, fill }));
+
+      const label = b.total ? fmt(b.value) : (b.value > 0 ? "+" : "−") + fmt(Math.abs(b.value));
+      svg.appendChild(el("text", { x: right + 6, y: mid + 4, "font-size": 12, "font-weight": 700, fill: b.total ? "#0f1a15" : fill }, label));
+
+      if (i < bars.length - 1) {
+        svg.appendChild(el("line", { x1: x(b.to), x2: x(b.to), y1: top + rowH - 10, y2: top + rowH + 10, stroke: "#9aa59f", "stroke-dasharray": "3 3" }));
+      }
+    });
+
+    svg.insertBefore(el("line", { x1: labelW, x2: labelW, y1: 0, y2: H, stroke: "#c6ccc5" }), svg.firstChild);
+    return svg;
+  }
+
   function renderBridge(key) {
     const chart = document.getElementById("bridge-chart");
     const bridge = data.bridges && data.bridges[key];
@@ -18,12 +63,14 @@
     document.getElementById("bridge-title").textContent = bridge.title;
     document.getElementById("bridge-desc").textContent = bridge.desc;
 
-    const W = 960;
-    const H = 340;
-    const pad = { top: 34, bottom: 64, left: 12, right: 12 };
+    const W = Math.max(280, Math.round(chart.clientWidth - 36) || 960);
+    const narrow = W < 560;
     const steps = bridge.steps;
+    const pad = { top: 30, bottom: 64, left: 4, right: 4 };
     const slot = (W - pad.left - pad.right) / steps.length;
+    const H = Math.min(340, Math.max(300, W * 0.36));
     const barW = Math.min(96, slot * 0.58);
+    const maxChars = Math.min(14, Math.max(8, Math.floor(slot / 7.6)));
 
     let running = 0;
     const bars = steps.map((s) => {
@@ -42,6 +89,12 @@
     });
 
     const max = Math.max(...bars.map((b) => Math.max(b.from, b.to))) * 1.08;
+
+    if (narrow) {
+      chart.replaceChildren(bridgeRows(bars, W, max));
+      return;
+    }
+
     const y = (v) => pad.top + (H - pad.top - pad.bottom) * (1 - v / max);
 
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
@@ -63,14 +116,7 @@
       const label = b.total ? fmt(b.value) : (b.value > 0 ? "+" : "−") + fmt(Math.abs(b.value));
       svg.appendChild(el("text", { x: cx, y: top - 10, "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: b.total ? "#0f1a15" : fill }, label));
 
-      const words = b.label.split(" ");
-      const lines = [];
-      words.forEach((w) => {
-        const last = lines[lines.length - 1];
-        if (last && (last + " " + w).length <= 14) lines[lines.length - 1] = last + " " + w;
-        else lines.push(w);
-      });
-      lines.slice(0, 3).forEach((line, li) => {
+      wrapWords(b.label, maxChars).slice(0, 3).forEach((line, li) => {
         svg.appendChild(el("text", { x: cx, y: y(0) + 22 + li * 17, "text-anchor": "middle", "font-size": 13.5, "font-weight": b.total ? 700 : 400, fill: "#3b4842" }, line));
       });
     });
@@ -78,13 +124,28 @@
     chart.replaceChildren(svg);
   }
 
+  let bridgeKey = "ebitda";
   document.querySelectorAll("[data-bridge]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-bridge]").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
-      renderBridge(btn.getAttribute("data-bridge"));
+      bridgeKey = btn.getAttribute("data-bridge");
+      renderBridge(bridgeKey);
     });
   });
-  renderBridge("ebitda");
+  renderBridge(bridgeKey);
+
+  let lastChartWidth = 0;
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const w = document.getElementById("bridge-chart")?.clientWidth || 0;
+      if (w !== lastChartWidth) {
+        lastChartWidth = w;
+        renderBridge(bridgeKey);
+      }
+    }, 150);
+  });
 
   let sortKey = "rank";
   let sortDir = 1;
