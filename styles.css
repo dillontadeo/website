@@ -124,14 +124,14 @@ a {
 .hero {
   background: var(--forest);
   color: #fff;
-  padding: 72px 0 88px;
+  padding: 52px 0 60px;
 }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 64px;
-  align-items: end;
+  align-items: center;
 }
 
 .eyebrow {
@@ -147,7 +147,7 @@ a {
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(54px, 8.4vw, 112px);
+  font-size: clamp(54px, min(8.4vw, 13vh), 112px);
   line-height: 0.9;
   font-weight: 800;
   letter-spacing: -0.045em;
@@ -212,8 +212,8 @@ a {
   border: 1px solid rgb(255 255 255 / 0.1);
   overflow: hidden;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .terminal-bar {
@@ -245,7 +245,7 @@ a {
 .terminal-body {
   margin: 0;
   padding: 14px 16px 0;
-  height: calc(1.65em * 6 + 14px);
+  height: calc(1.6em * 6 + 14px);
   overflow: hidden;
   color: rgb(255 255 255 / 0.88);
   white-space: pre;
@@ -277,8 +277,8 @@ a {
 }
 
 .terminal-out {
-  height: calc(1.65em + 20px);
-  padding: 8px 16px 12px;
+  height: calc(1.6em + 18px);
+  padding: 6px 16px 12px;
   white-space: nowrap;
   color: rgb(255 255 255 / 0.55);
   opacity: 0;
@@ -366,14 +366,14 @@ a {
   background: var(--forest-2);
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 14px;
-  padding: 22px 24px 10px;
+  padding: 18px 22px 6px;
 }
 
 .statement-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid rgb(255 255 255 / 0.18);
   font-size: 13px;
   color: rgb(255 255 255 / 0.6);
@@ -393,9 +393,9 @@ a {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  padding: 11px 0;
+  padding: 7px 0;
   border-bottom: 1px dotted rgb(255 255 255 / 0.2);
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 .statement .row:last-child {
