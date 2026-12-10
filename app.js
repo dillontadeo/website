@@ -495,7 +495,7 @@
     }
 
     function verdict(index) {
-      if (staff === "rule" && index < 0) return ["bad", "Underwater. Staffing three people per ten households costs more than the market brings in. This rule sank every scenario in the original plan."];
+      if (staff === "rule" && index < 0) return ["bad", "Underwater. The original plan staffed three people per ten households, which costs more than the market brings in. That ratio sank every scenario."];
       if (index >= 130) return ["", "Strong. The market carries its own overhead with room to spare."];
       if (index >= 80) return ["", "Viable. Open light and add overhead once the book can carry it."];
       if (index >= 30) return ["warn", "Thin. Stage overhead and watch utilization closely."];
