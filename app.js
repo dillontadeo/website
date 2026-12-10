@@ -294,7 +294,7 @@
 
   if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const dot = document.createElement("div");
-    dot.className = "cursor-dot";
+    dot.className = "pointer-dot";
     dot.setAttribute("aria-hidden", "true");
     dot.appendChild(document.createElement("span"));
     document.body.appendChild(dot);

@@ -296,7 +296,7 @@ a {
 
 /* Pointer follower and tap ripple */
 
-.cursor-dot {
+.pointer-dot {
   position: fixed;
   top: 0;
   left: 0;
@@ -306,11 +306,11 @@ a {
   transition: opacity 0.3s;
 }
 
-.cursor-dot.visible {
+.pointer-dot.visible {
   opacity: 1;
 }
 
-.cursor-dot span {
+.pointer-dot span {
   --dot: var(--pos);
   display: block;
   width: 12px;
@@ -322,20 +322,20 @@ a {
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s;
 }
 
-.cursor-dot.dark span {
+.pointer-dot.dark span {
   --dot: var(--lime);
 }
 
-.cursor-dot.grow span {
+.pointer-dot.grow span {
   transform: scale(3.4);
   background: transparent;
 }
 
-.cursor-dot.dark.grow span {
+.pointer-dot.dark.grow span {
   --dot: #fff;
 }
 
-.cursor-dot.press span {
+.pointer-dot.press span {
   transform: scale(0.6);
 }
 
